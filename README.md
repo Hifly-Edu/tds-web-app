@@ -11,14 +11,21 @@ Web app cho đội tư vấn tuyển sinh: hồ sơ phụ huynh, 20 công cụ s
    | Tên | Giá trị | Bắt buộc |
    |---|---|---|
    | `APP_PASSWORD` | Mật khẩu vào app. Nên dài từ 16 ký tự, khó đoán | Có. Thiếu thì không ai đăng nhập được |
-   | `ANTHROPIC_API_KEY` | Khoá API lấy tại https://platform.claude.com | Cần để AI chạy. Tính phí theo lượt dùng |
+   | `ANTHROPIC_API_KEY` | Khoá API lấy tại https://platform.claude.com | Không. Chỉ cần khi muốn AI soạn nội dung, có tính phí theo lượt dùng |
    | `CLAUDE_MODEL` | Để trống thì dùng `claude-sonnet-5-6` | Không |
 
-4. Bấm **Deploy**. Mở link, đăng nhập và thử: Công cụ > Soạn bằng AI, Luyện vai, Tải bài Trình bày (PPTX).
+4. Bấm **Deploy**. Mở link, đăng nhập và thử: Luyện vai, Tải bài Trình bày (PPTX), và lướt qua vài công cụ.
 
 Thêm hoặc đổi biến môi trường sau khi đã deploy thì phải vào *Deployments > Redeploy* mới có hiệu lực. Từ đó, mỗi lần sửa file trên GitHub, Vercel tự cập nhật app.
 
 **Không ghi mật khẩu hay khoá API vào bất kỳ file nào trong repo.** Nên đặt hạn mức chi tiêu cho khoá API trong trang quản lý của Claude Platform.
+
+## Dùng miễn phí, không cần khoá API
+
+- **Luyện vai** chạy ngay trong trình duyệt bằng bộ quy tắc trong `public/luyen-vai.js`: ba mẹ ảo trả lời, gợi ý và chấm điểm mà không gọi dịch vụ nào. Nội dung luyện không rời khỏi máy của tư vấn viên.
+- **20 công cụ** dùng bài viết sẵn trong `public/mau.js`, tự điền theo Hồ sơ phụ huynh.
+- **Tải bài Trình bày (PPTX)**, Word, PDF đều chạy, có lời nói mẫu ở phần Notes.
+- Nếu sau này gắn khoá API, app tự hiện thêm nút **Soạn bằng AI** và lựa chọn "Dùng AI" ở Luyện vai.
 
 ## Cách bảo vệ
 
@@ -32,6 +39,8 @@ Thêm hoặc đổi biến môi trường sau khi đã deploy thì phải vào *
 | Muốn sửa | Ở đâu |
 |---|---|
 | Số liệu trang chủ, học phí, chương trình, câu hỏi Thư viện, Q&A, danh sách công cụ | `public/app.js` (các khối `STATS`, `FEES`, `PROG`, `POD`, `QA`, `TOOLS` ở dạng danh sách) |
+| Câu nói, phản ứng của ba mẹ ảo và gợi ý | `public/luyen-vai.js`, khối `TOPIC` (`q` câu hỏi, `more` hỏi thêm, `ok` khi yên tâm, `hint` gợi ý) |
+| Câu chữ của 20 công cụ, câu trả lời cho từng nỗi lo | `public/mau.js` (`MONG`, `LO`, và từng mẫu trong `T`) |
 | Màu sắc, bố cục, chữ trên trang | `public/index.html` |
 | Ảnh | Thay file cùng tên trong `public/` |
 | Thiết kế PowerPoint | `public/mau-trinh-bay-dewey.pptx`. Sửa bằng PowerPoint, giữ nguyên các mã như `{{T2}}`, `{{B2_1}}`, và giữ nguyên tên file |
