@@ -1,0 +1,10 @@
+{
+  "name": "tds-web-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@vercel/functions": "^4.0.8"
+  }
+}
