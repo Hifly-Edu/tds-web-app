@@ -1,6 +1,6 @@
 # TDS · Trợ lý tuyển sinh The Dewey Schools
 
-Web app cho đội tư vấn tuyển sinh: hồ sơ phụ huynh, 20 công cụ có bài viết sẵn, luyện vai với phụ huynh ảo, xuất Word/PDF/PowerPoint 15 trang, thư viện và trang Q&A.
+Web app cho đội tư vấn tuyển sinh: hồ sơ phụ huynh, 16 công cụ có bài viết sẵn theo từng trường, luyện vai với phụ huynh ảo, xuất Word/PDF/PowerPoint 15 trang, thư viện và trang Q&A.
 
 ## Đưa lên GitHub và Vercel
 
@@ -18,10 +18,12 @@ Thêm hoặc đổi biến môi trường sau khi đã deploy thì phải vào *
 
 **Không ghi mật khẩu vào bất kỳ file nào trong repo.**
 
+**Repo phải để Private.** Các file `nguon-….md` là tài liệu nội bộ, có tên học sinh.
+
 ## Dùng miễn phí, không cần khoá API
 
 - **Luyện vai** chạy ngay trong trình duyệt bằng bộ quy tắc trong `luyen-vai.js`: ba mẹ ảo trả lời, gợi ý và chấm điểm mà không gọi dịch vụ nào. Nội dung luyện không rời khỏi máy của tư vấn viên.
-- **20 công cụ** dùng bài viết sẵn trong `mau.js`, tự điền theo Hồ sơ phụ huynh.
+- **16 công cụ** dùng bài viết sẵn, tự điền theo trường đang chọn và Hồ sơ PH.
 - **Tải bài Trình bày (PPTX)**, Word, PDF đều chạy, có lời nói mẫu ở phần Notes.
 
 ## Cách bảo vệ
@@ -37,7 +39,12 @@ Thêm hoặc đổi biến môi trường sau khi đã deploy thì phải vào *
 |---|---|
 | Số liệu trang chủ, học phí, chương trình, câu hỏi Thư viện, Q&A, danh sách công cụ | `app.js` (các khối `STATS`, `FEES`, `PROG`, `POD`, `QA`, `TOOLS` ở dạng danh sách) |
 | Câu nói, phản ứng của ba mẹ ảo và gợi ý | `luyen-vai.js`, khối `TOPIC` (`q` câu hỏi, `more` hỏi thêm, `ok` khi yên tâm, `hint` gợi ý) |
-| Câu chữ của 20 công cụ, câu trả lời cho từng nỗi lo | `mau.js` (`MONG`, `LO`, và từng mẫu trong `T`) |
+| Điểm mạnh từng trường, trường đối thủ, câu chuyện, tên nút trường | `truong.js` (`P`, `S`, `D`, `C`) |
+| 10 công cụ Tư vấn 1:1 và Ý tưởng lấy QL | `cong-cu.js` |
+| Chiến dịch 21 ngày | `chien-dich.js` |
+| Công cụ Phụ huynh đại sứ, câu trả lời cho từng nỗi lo | `mau.js` (`MONG`, `LO`, `T`) |
+| Câu lệnh gốc khi bấm “Copy câu lệnh” | `cau-lenh.js` |
+| Tài liệu nguồn trong Thư viện | Bốn file `nguon-….md` |
 | Màu sắc, bố cục, chữ trên trang | `index.html` |
 | Ảnh | Thay file cùng tên |
 | Thiết kế PowerPoint | `mau-trinh-bay-dewey.pptx`. Sửa bằng PowerPoint, giữ nguyên các mã như `{{T2}}`, `{{B2_1}}`, và giữ nguyên tên file |
@@ -46,6 +53,6 @@ Số liệu, học phí lấy từ website The Dewey Schools tháng 12/2026. B�
 
 ## Cấu trúc
 
-- `index.html`, `app.js`, `mau.js`, `luyen-vai.js`, `login.html` giao diện
+- `index.html`, `login.html` và các file `.js` còn lại: giao diện và nội dung
 - `middleware.js` đăng nhập và chặn khi chưa đăng nhập, chạy độc lập một file
 - Bản này không kèm cổng gọi Claude, nên không cần khoá API

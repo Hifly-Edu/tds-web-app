@@ -1,10 +1,11 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='tds-demo-v1';
+const KEY='tds-demo-v2';
 
 /* ---------- Dữ liệu ---------- */
 const STATS=[['253,5 tỷ','đồng học bổng và hỗ trợ tài chính'],['3.369','giải thưởng'],['16','quốc gia và vùng lãnh thổ học sinh trúng tuyển'],['16','cơ sở: 4 liên cấp, 12 mầm non'],['91%','học sinh đạt SAT từ 1400'],['50%','học sinh đạt SAT từ 1500'],['44%','học sinh đạt 5/5 ở các môn AP'],['43%','trúng tuyển đại học hàng đầu thế giới']];
-const STEPS=[['ho-so','Hồ sơ phụ huynh','Ghi con học lớp mấy, ba mẹ mong gì, lo gì.'],['cong-cu','Kịch bản gọi huấn luyện','Hỏi mở, lắng nghe, để ba mẹ tự chọn bước tiếp.','goi'],['cong-cu','Trình bày & Chốt','Bài nói riêng cho gia đình này, kèm JSON cho Gamma.','chot'],['luyen-vai','Luyện vai','Tập trước với ba mẹ ảo và nhận điểm.']];
+const TR=window.TRUONG;
+const STEPS=[['ho-so','Hồ sơ phụ huynh','Ghi con học lớp mấy, ba mẹ mong gì, lo gì.'],['cong-cu','Công cụ Tư vấn 1:1','Mười công cụ, từ chiến thuật tiếp cận đến xử lý từ chối.',1],['cong-cu','Công cụ Marketing','Làm ấm Lead nguội và ý tưởng lấy QL.',2],['cong-cu','Công cụ Phụ huynh đại sứ','Chọn người, lấy câu chuyện, nhờ giới thiệu.',3],['luyen-vai','Luyện vai','Tập trước với ba mẹ ảo và nhận điểm.']];
 const CAMP=[['Tây Hồ Tây','Lô H3-LC, Khu đô thị Tây Hồ Tây, phường Xuân Đỉnh, Hà Nội'],['Cầu Giấy','Số 89 phố Khúc Thừa Dụ, phường Cầu Giấy, Hà Nội'],['Ocean Park','PT-01, Khu đô thị Ocean Park, Gia Lâm, Hà Nội'],['Hải Phòng','Đường 11, Khu đô thị Sao Đỏ, Anh Dũng 2, phường Hưng Đạo, Hải Phòng']];
 /* tên, trả lời, gợi ý cho tư vấn viên, câu hỏi của ba mẹ, ảnh, vị trí cắt ảnh */
 const POD=[
@@ -26,30 +27,26 @@ const FEES={'Cầu Giấy':{bus:[26,29],p:{Explore:{dev:10,bf:4.625,r:mk([92,104
 /* Mọi khoản phí và tổng, để phần luyện vai nhận ra con số đúng */
 window.TDS_PHI=Object.values(FEES).flatMap(c=>Object.values(c.p).flatMap(d=>d.r.flatMap(x=>{const t=x[1]+d.dev+x[2];return[x[1],t,x[1]+d.dev,t+d.bf,...c.bus.flatMap(b=>[t+b,t+b+d.bf])]})));
 const WISH=['Tiếng Anh vững','Con tự lập','Con hạnh phúc','Hướng nghiệp sớm','Du học','Đỗ đại học tốt trong nước','Kỹ năng sống'],WORRY=['Học phí','Kiến thức nền yếu đi','Con khó thích nghi','Đường đi học xa','Chất lượng giáo viên','Đầu ra chưa rõ','Áp lực học'];
-const PF=[['dx','Xưng hô',['Chị','Anh','Cô','Chú']],['ten','Tên gọi'],['con','Tên gọi ở nhà của con'],['lop','Con đang học',[...Array(12)].map((_,i)=>'Lớp '+(i+1)).toSpliced(0,0,'Mầm non')],['truong','Trường hiện tại'],['coso','Cơ sở quan tâm',['Chưa chọn',...CAMP.map(c=>c[0])]],['ct','Chương trình quan tâm',['Chưa rõ','Explore','Discover','Adventure','Journey','IB']],['gd','Đang ở bước nào',['Mới để lại thông tin','Đã gọi, chưa hẹn','Đã hẹn tham quan','Đã tham quan','Đang cân nhắc','Đã nhập học']],['can','Trường khác đang cân nhắc'],['ns','Ngân sách mỗi năm'],['mong','Ba mẹ mong gì',WISH,3],['lo','Ba mẹ lo gì',WORRY,3],['tinh','Tính cách và điểm mạnh của con','',2],['ghi','Ghi chú khác','',2]];
-const DEMO={dx:'Chị',ten:'Hương',con:'Bống',lop:'Lớp 5',truong:'Một trường công lập gần nhà',coso:'Ocean Park',ct:'Discover',gd:'Đã gọi, chưa hẹn',can:'Một trường song ngữ gần nhà',ns:'Khoảng 250 triệu',mong:['Tiếng Anh vững','Con tự lập'],lo:['Học phí','Con khó thích nghi'],tinh:'Thích vẽ và kể chuyện, hơi rụt rè với người lạ. Tiếng Anh nghe tốt, ít dám nói.',ghi:'Hai vợ chồng cùng quyết định. Anh quan tâm nhiều đến chi phí.'};
+const PF=[['can','Trường đối thủ phụ huynh đang cân nhắc',[],4],['dx','Xưng hô',['Chị','Anh','Cô','Chú']],['ten','Tên gọi'],['con','Tên gọi ở nhà của con'],['lop','Con đang học',[...Array(12)].map((_,i)=>'Lớp '+(i+1)).toSpliced(0,0,'Mầm non')],['truong','Trường hiện tại'],['coso','Cơ sở quan tâm',['Chưa chọn',...CAMP.map(c=>c[0])]],['ct','Chương trình quan tâm',['Chưa rõ','Explore','Discover','Adventure','Journey','IB']],['gd','Đang ở bước nào',['Mới để lại thông tin','Đã gọi, chưa hẹn','Đã hẹn tham quan','Đã tham quan','Đang cân nhắc','Đã nhập học']],['chan','Chân dung phụ huynh',['Chưa rõ','Zeus: trọng kết quả','Apollo: trọng phương pháp','Hera: trọng an toàn, niềm vui']],['sk','Hoạt động, sự kiện muốn mời'],['ns','Ngân sách mỗi năm'],['mong','Ba mẹ mong gì',WISH,3],['lo','Ba mẹ lo gì',WORRY,3],['tinh','Tính cách và điểm mạnh của con','',2],['ghi','Ghi chú khác','',2]];
+const DEMO={dx:'Chị',ten:'Hương',con:'Bống',lop:'Lớp 5',truong:'Một trường công lập gần nhà',coso:'Ocean Park',ct:'Discover',gd:'Đã gọi, chưa hẹn',can:'Vinschool',chan:'Chưa rõ',sk:'Xưởng sáng tạo Design Thinking & Humanities',ns:'Khoảng 250 triệu',mong:['Tiếng Anh vững','Con tự lập'],lo:['Học phí','Con khó thích nghi'],tinh:'Thích vẽ và kể chuyện, hơi rụt rè với người lạ. Tiếng Anh nghe tốt, ít dám nói.',ghi:'Hai vợ chồng cùng quyết định. Anh quan tâm nhiều đến chi phí.'};
 const TOOLS=[
-['goi',1,'Kịch bản gọi huấn luyện','Gọi theo cách huấn luyện: hỏi mở, lắng nghe, để ba mẹ tự nói ra điều mình cần rồi tự chọn bước tiếp theo.',['Mở lời','Câu hỏi huấn luyện','Nghe và nhắc lại','Kết nối với Dewey','Ba mẹ chọn bước tiếp theo','Khi ba mẹ ngần ngại','Kết cuộc gọi']],
-['zalo',1,'Tin nhắn sau cuộc gọi','Ba tin Zalo ngắn: cảm ơn, gửi giá trị, nhắc hẹn.',['Tin ngay sau gọi','Tin sau 1 ngày','Tin nhắc hẹn']],
-['hoi',1,'Bộ câu hỏi khai thác','Câu hỏi đi từ hiện tại đến mong muốn, dành riêng cho gia đình này.',['Hiện tại','Điều chưa ổn','Mong muốn','Cách ra quyết định','Câu nên tránh']],
-['chan',1,'Chân dung phụ huynh','Đọc ra động lực, nỗi lo và cách nói chuyện phù hợp.',['Điều đã biết','Điều đang phỏng đoán','Cách tiếp cận','Điều cần hỏi thêm']],
-['chon',1,'Chọn chương trình','So các chương trình với năng lực, mục tiêu và ngân sách.',['Gợi ý chính','Phương án hai','Chi phí công bố','Điều cần kiểm tra']],
-['tour',1,'Kịch bản tham quan','Lộ trình đi trường và điều nên nói ở từng điểm.',['Trước khi đến','Đón tiếp','Từng điểm dừng','Con trải nghiệm','Ngồi lại']],
-['chot',1,'Trình bày & Chốt','Bài trình bày 1:1 trọn vẹn, có phần học phí và lời mời quyết định.',['Câu chuyện của con','Điều gia đình mong','Ba lý do phù hợp','Bằng chứng','Chi phí','Lời chốt']],
-['phan',1,'Xử lý phản đối','Trả lời từng nỗi lo, bắt đầu bằng sự đồng cảm.',['Nghe ra điều phía sau','Câu trả lời','Bằng chứng','Câu hỏi tiếp']],
-['so',1,'So sánh với trường khác','So sánh công bằng. Nhập thông tin đã kiểm chứng về trường kia vào ô bên dưới.',['Tiêu chí của gia đình','Bảng so sánh','Câu nói gợi ý','Dữ liệu còn thiếu']],
-['nuoi',1,'Chăm sóc 14 ngày','Kế hoạch giữ liên lạc sau tư vấn mà không gây phiền.',['Lịch 14 ngày','Nội dung từng lần','Dấu hiệu nên gọi']],
-['fb',2,'Bài Facebook','Ba bài cho cùng một nhóm phụ huynh, ba góc nhìn khác nhau.',['Bài cảm xúc','Bài kiến thức','Bài mời gọi','Gợi ý hình']],
-['lich',2,'Kế hoạch nội dung 2 tuần','Lịch đăng kèm chủ đề, kênh và lời kêu gọi.',['Mục tiêu','Lịch đăng','Ba bài mẫu']],
-['video',2,'Kịch bản video ngắn','Video 45–60 giây, có câu mở níu người xem.',['Câu mở','Phân cảnh','Lời thoại','Chú thích']],
-['moi',2,'Thư mời sự kiện','Thư mời và tin nhắc cho ngày hội hoặc hội thảo.',['Thư mời','Tin Zalo','Tin nhắc']],
-['open',2,'Kịch bản Open Day','Chương trình, lời dẫn và phân công cho ngày mở cửa.',['Mục tiêu','Khung chương trình','Lời dẫn','Phân công','Sau sự kiện']],
-['ads',2,'Quảng cáo & trang đăng ký','Tiêu đề, nội dung quảng cáo và khung trang đăng ký.',['Tiêu đề','Nội dung','Khung trang','Câu hỏi biểu mẫu']],
+['tiepcan',1,'Chiến thuật tiếp cận','So sánh với trường khác, định vị, cách đón đầu và chuỗi trải nghiệm bốn điểm chạm.',['Ma trận so sánh','3 điểm khác biệt, 3 lý do để tin','Cách nói khi nhắc trường khác','4 điểm chạm']],
+['teaser',1,'Bài viết Teaser trước khi gọi','Ba tin Zalo khơi gợi tò mò, gửi trước cuộc gọi đặt hẹn.',['Câu mở','Khuấy động','Góc nhìn mới','Dẫn về sự kiện']],
+['goi',1,'Kịch bản gọi chốt hẹn','Full kịch bản cuộc gọi Hot Lead: khuấy động, SPIN 7 phút và chốt hẹn sự kiện.',['Khuấy động','SPIN','Lời mời','Khi ba mẹ ngần ngại']],
+['chamhl',1,'Nội dung chăm sóc Hot Lead','Năm tin nối tiếp nhau, từ lúc nhận hẹn đến ngày gặp.',['Khuấy động','Làm ấm','Tạo mong đợi','Nhắc hẹn']],
+['su',1,'Tiếp cận SU và tham quan trường','Chiến thuật chinh phục bốn mục và chu trình tham quan 5 giai đoạn, tối đa 40 phút.',['Điểm khác biệt','Câu chuyện','Điểm chạm cảm xúc','Quà tặng','Tham quan 5 giai đoạn']],
+['spin',1,'SPIN đối đầu','Bộ 8–12 câu hỏi tinh tế để ba mẹ tự nhìn ra điều còn thiếu ở trường khác.',['Tình huống','Vấn đề','Hệ quả','Giá trị']],
+['chot',1,'Trình bày & Chốt','Bài trình bày 1:1 chuyên sâu gồm 8 mục, từ lời chào đến lời mời.',['Lời chào','Thấu cảm','Giải pháp','Bằng chứng','Lợi ích','Học phí','Câu chuyện','Lời mời']],
+['ke',1,'Kể chuyện (Storytelling)','Câu chuyện có thật từ tài liệu của trường, theo công thức STAR và SPA.',['Tình huống','Thách thức','Hành động','Kết quả','Thông điệp','Áp dụng']],
+['tuchoi',1,'Xử lý từ chối','Kịch bản đối thoại LAER cho đúng câu ba mẹ vừa nói.',['Lắng nghe','Đồng cảm','Khám phá','Phản hồi và chốt']],
+['podct',1,'Trình bày POD cạnh tranh','Điểm khác biệt của Dewey khi đặt cạnh trường khác, có lý do để tin.',['Nhu cầu theo cấp','Điều quan ngại','So sánh trực diện','3 điểm khác biệt, 3 lý do để tin']],
+['c21',2,'Chiến dịch 21 ngày làm ấm Lead nguội','Kế hoạch trọn bộ: ý tưởng lớn, điểm chạm online đến trường, 3 giai đoạn và nội dung viết sẵn để đăng.',['Ý tưởng lớn','Chuỗi điểm chạm','Kế hoạch 3 giai đoạn','Bài quảng cáo, video, poster','Email và Zalo','Landing Page']],
+['ql',2,'Ý tưởng lấy QL','Dành cho Trưởng phòng tuyển sinh: ba concept quảng cáo và ba hoạt động trực tiếp đi cùng.',['Đầu bài','Truyền thông rộng (ATL)','Hoạt động trực tiếp (BTL)','Gỡ điểm nghẽn']],
 ['dsu',3,'Chọn phụ huynh đại sứ','Tiêu chí chọn và cách ngỏ lời.',['Tiêu chí','Dấu hiệu phù hợp','Lời ngỏ','Điều cần thống nhất']],
 ['pvan',3,'Phỏng vấn lấy câu chuyện','Câu hỏi giúp ba mẹ kể thật, kể cụ thể.',['Xin phép','Câu hỏi','Câu đào sâu','Phiếu đồng ý']],
-['chuyen',3,'Viết câu chuyện phụ huynh','Dán ghi chú thật vào ô bên dưới, AI viết thành câu chuyện ngắn để ba mẹ duyệt.',['Câu chuyện','Bản ngắn','Chỗ cần xác nhận']],
+['chuyen',3,'Viết câu chuyện phụ huynh','Dán ghi chú thật vào ô bên dưới, app ghép thành câu chuyện ngắn để ba mẹ duyệt.',['Câu chuyện','Bản ngắn','Chỗ cần xác nhận']],
 ['gt',3,'Lời mời giới thiệu bạn','Tin nhắn nhờ giới thiệu, nhẹ nhàng và chân thành.',['Thời điểm','Tin nhắn','Tin chuyển tiếp','Lời cảm ơn']]];
-const GR=['','Tư vấn 1:1','Marketing','Phụ huynh đại sứ'];
+const GR=['','Công cụ Tư vấn 1:1','Công cụ Marketing','Công cụ Phụ huynh đại sứ'];
 const RF=[['vai','Ai đang nói',['Mẹ','Ba']],['ten','Tên gọi'],['lop','Con học lớp mấy'],['thai','Thái độ',['Cởi mở, muốn tìm hiểu','Dè dặt, trả lời ngắn','Khó tính, hay vặn lại','Vội, muốn biết giá ngay','Lo lắng, cần được trấn an']],['truong','Con đang học ở đâu'],['can','Đang cân nhắc trường nào'],['tinh','Tình hình cụ thể của gia đình','',2],['cau','Những câu ba mẹ đã nói hoặc hay hỏi (mỗi câu một dòng)','',2],['lo','Điều ba mẹ băn khoăn',WORRY,1],['phan','Phản đối muốn luyện',['Học phí cao','Để về bàn với chồng/vợ','Trường khác gần hơn','Chưa vội','Sợ mất gốc tiếng Việt','Muốn được giảm thêm'],1]];
 const PRE=[
 ['Mẹ có con chuẩn bị vào lớp 6, lo con nhát',{vai:'Mẹ',ten:'Hương',lop:'Lớp 5',thai:'Lo lắng, cần được trấn an',truong:'Trường công lập gần nhà',can:'Một trường song ngữ gần nhà',tinh:'Con thích vẽ, nghe tiếng Anh tốt nhưng ngại nói. Hai vợ chồng cùng quyết định, chồng để ý chi phí.',cau:'Con chị nhát lắm, sang trường mới có theo được không em?\nHọc phí bên em tính cả ăn, xe thì hết bao nhiêu?',lo:['Học phí','Con khó thích nghi'],phan:['Học phí cao','Để về bàn với chồng/vợ']}],
@@ -58,9 +55,9 @@ const PRE=[
 ['Ba tìm đường du học Mỹ cho con lớp 9',{vai:'Ba',ten:'Minh',lop:'Lớp 9',thai:'Khó tính, hay vặn lại',truong:'Trường chất lượng cao',can:'Một trường quốc tế có AP và IB',tinh:'Con học tốt Toán, IELTS 6.5. Ba muốn thấy bằng chứng về đầu ra.',cau:'Tú tài Mỹ bên em được công nhận thế nào?\nSo với IB thì hơn ở đâu?',lo:['Đầu ra chưa rõ','Chất lượng giáo viên'],phan:['Trường khác gần hơn']}]];
 
 /* ---------- Trạng thái ---------- */
-let S={p:{...DEMO},r:{...PRE[0][1]},tool:'goi',res:{},v:{},extra:'',msgs:[],live:false,score:null,lv:null,mode:'san',tab:'pod',fee:{cs:'Ocean Park',ct:'Discover',lv:'THCS',bf:false,bus:'0'}};
+let S={p:{...DEMO},r:{...PRE[0][1]},tool:'tiepcan',sch:'ocp',res:{},v:{},ex:{},msgs:[],live:false,score:null,lv:null,mode:'san',tab:'truong',fee:{cs:'Ocean Park',ct:'Discover',lv:'THCS',bf:false,bus:'0'}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o){delete o.cc;delete o.dt;S={...S,...o}}}catch{}
-for(const k in S.res)if(S.res[k].ex||S.res[k].mau)delete S.res[k];
+if(!TOOLS.some(t=>t[0]===S.tool))S.tool='tiepcan';if(!TR.S[S.sch])S.sch=S.p.coso==='Cầu Giấy'?'cg':S.sch==='cgocp'?'ocp':'gen';for(const k of['mong','lo'])S.p[k+'_k']=!!(S.p[k+'_o']||'').trim();if(!TR.S[S.sch].ct.includes(S.p.ct))S.p.ct='Chưa rõ';for(const k in S.res)if(S.res[k].ex||S.res[k].mau)delete S.res[k];
 const save=()=>{try{const{msgs,live,score,lv,...k}=S;localStorage.setItem(KEY,JSON.stringify(k))}catch{}};
 let sample=null,dl=null,ctl=null,rctl=null,busy=false;
 /* Khi chạy trên Vercel: gọi AI qua /api/ai. Khi xem trong Claude: dùng AI có sẵn của trang demo. */
@@ -86,19 +83,21 @@ function md(t){let h='',cur='';const shut=()=>{h+=cur?`</${cur}>${cur==='table'?
  if(k==='tr')h+='<tr>'+v.map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>';else if(w)h+=`<li>${inl(v)}</li>`;else if(k)h+=`<${k}>${inl(v)}</${k}>`}shut();return h}
 
 /* ---------- Biểu mẫu dùng chung ---------- */
-/* Trường chọn nhiều: o[k] là các mục có sẵn, o[k_k] là đã chọn Khác, o[k_o] là chữ tự nhập */
+/* Trường chọn nhiều: o[k] là các mục có sẵn, o[k_o] là chữ tự nhập, o[k_k] cho biết có dùng chữ đó không */
 const vals=(o,k)=>[...(o[k]||[]),o[k+'_k']&&(o[k+'_o']||'').trim()].filter(Boolean);
-const sumTxt=(o,k)=>[...(o[k]||[]),o[k+'_k']&&('Khác'+((o[k+'_o']||'').trim()?': '+o[k+'_o'].trim():''))].filter(Boolean).join(', ')||'Chọn một hoặc nhiều mục';
+const sumTxt=(o,k)=>vals(o,k).join(', ')||'Chọn một hoặc nhiều mục';
+const tach=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
 function form(el,defs,obj,pre,on){el.innerHTML=defs.map(([k,l,o,m])=>{const id=pre+k,v=obj[k]??'';
- if(m===3)return`<div class="dd"><strong class="sm" id="${id}-l">${l}</strong><details id="${id}"><summary aria-labelledby="${id}-l ${id}-s"><span id="${id}-s">${esc(sumTxt(obj,k))}</span></summary><div class="ddp">${[...o,'Khác'].map(x=>`<label><input type="checkbox" data-m="${k}" value="${x}"${(x==='Khác'?obj[k+'_k']:(v||[]).includes(x))?' checked':''}>${x==='Khác'?'Khác (tự nhập)':x}</label>`).join('')}</div></details><input id="${id}-o" data-o="${k}" aria-label="${l}: nhập nội dung khác" placeholder="Nhập nội dung khác" value="${esc(obj[k+'_o'])}"${obj[k+'_k']?'':' hidden'}></div>`;
+ if(m===3)return`<div class="dd"><strong class="sm" id="${id}-l">${l}</strong><details id="${id}"><summary aria-labelledby="${id}-l ${id}-s"><span id="${id}-s">${esc(sumTxt(obj,k))}</span></summary><div class="ddp">${o.map(x=>`<label><input type="checkbox" data-m="${k}" value="${x}"${(v||[]).includes(x)?' checked':''}>${x}</label>`).join('')}</div></details><input id="${id}-o" data-o="${k}" data-m3 aria-label="${l}: nhập nội dung khác" placeholder="Nhập nội dung khác" value="${esc(obj[k+'_o'])}"></div>`;
  if(m===1)return`<div class="full" role="group" aria-label="${l}"><strong class="sm">${l}</strong><div class="chips">${[...new Set([...o,...(v||[])])].map(x=>`<button type="button" data-k="${k}" data-v="${esc(x)}" aria-pressed="${(v||[]).includes(x)}">${esc(x)}</button>`).join('')}<button type="button" data-k="${k}" data-v="Khác" aria-pressed="${!!obj[k+'_k']}">Khác</button></div><input id="${id}-o" data-o="${k}" aria-label="${l}: nhập nội dung khác" placeholder="Nhập nội dung khác" value="${esc(obj[k+'_o'])}"${obj[k+'_k']?'':' hidden'}></div>`;
  if(m===2)return`<label class="full" for="${id}">${l}<textarea id="${id}" data-k="${k}">${esc(v)}</textarea></label>`;
+ if(m===4){const a=tach(v);return`<div class="full dthu" role="group" aria-label="${l}"><strong>${l}</strong><div class="chips">${o.map(x=>`<button type="button" data-c="${esc(x)}" aria-pressed="${a.includes(x)}">${esc(x)}</button>`).join('')}</div><input id="${id}" data-k="${k}" aria-label="${l}: tên trường" placeholder="Bấm chọn ở trên hoặc nhập tên trường khác" value="${esc(v)}"></div>`}
  if(o)return`<label for="${id}">${l}<select id="${id}" data-k="${k}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
  return`<label for="${id}">${l}<input id="${id}" data-k="${k}" value="${esc(v)}"></label>`}).join('');
  el.oninput=e=>{const t=e.target,q=t.dataset.m||t.dataset.o;
-  if(q){if(t.dataset.o)obj[q+'_o']=t.value;else if(t.value==='Khác'){obj[q+'_k']=t.checked;const i=$(pre+q+'-o');i.hidden=!t.checked;if(t.checked){$(pre+q).open=false;i.focus()}}else obj[q]=t.checked?[...(obj[q]||[]),t.value]:(obj[q]||[]).filter(x=>x!==t.value);const u=$(pre+q+'-s');if(u)u.textContent=sumTxt(obj,q);return on()}
-  const k=t.dataset.k;if(k){obj[k]=e.target.value;on()}};
- el.onclick=e=>{const b=e.target.closest('.chips button');if(!b)return;const{k,v}=b.dataset,a=obj[k]||[];if(v==='Khác'){const i=$(pre+k+'-o'),n=obj[k+'_k']=!obj[k+'_k'];b.setAttribute('aria-pressed',n);i.hidden=!n;if(n)i.focus();return on()}obj[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];b.setAttribute('aria-pressed',obj[k].includes(v));on()}}
+  if(q){if(t.dataset.o){obj[q+'_o']=t.value;if('m3'in t.dataset)obj[q+'_k']=!!t.value.trim()}else obj[q]=t.checked?[...(obj[q]||[]),t.value]:(obj[q]||[]).filter(x=>x!==t.value);const u=$(pre+q+'-s');if(u)u.textContent=sumTxt(obj,q);return on()}
+  const k=t.dataset.k;if(k){obj[k]=e.target.value;const w=t.closest('.dthu');if(w){const a=tach(t.value);w.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',a.includes(b.dataset.c)))}on(t.id)}};
+ el.onclick=e=>{const b=e.target.closest('.chips button');if(!b)return;if(b.dataset.c){const x=b.dataset.c,i=b.closest('.dthu').querySelector('input'),a=tach(i.value),n=a.includes(x)?a.filter(y=>y!==x):[...a,x];i.value=obj[i.dataset.k]=n.join(', ');b.setAttribute('aria-pressed',n.includes(x));return on()}const{k,v}=b.dataset,a=obj[k]||[];if(v==='Khác'){const i=$(pre+k+'-o'),n=obj[k+'_k']=!obj[k+'_k'];b.setAttribute('aria-pressed',n);i.hidden=!n;if(n)i.focus();return on()}obj[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];b.setAttribute('aria-pressed',obj[k].includes(v));on()}}
 const show=(defs,o)=>defs.map(([k,l,,m])=>{const v=m===3||m===1?vals(o,k):o[k];return v&&v.length?`- ${l}: ${Array.isArray(v)?v.join(', '):v}`:''}).filter(Boolean).join('\n');
 
 /* ---------- Kiến thức gửi cho AI ---------- */
@@ -112,19 +111,33 @@ ${feeText()}
 Học phí IB và ưu đãi hiện hành: chưa có dữ liệu.
 Nhập học: tìm hiểu trường, đăng ký và đóng phí tuyển sinh, đánh giá đầu vào, hoàn thiện hồ sơ và tài chính, nhập học.
 Hotline 1900 3293.
-Câu chuyện phụ huynh và thông tin trường khác: chưa có, chỉ dùng điều tư vấn viên nhập ở phần yêu cầu thêm hoặc hồ sơ.`;
+Thông tin trường khác ngoài phần đã cho: chưa có, để trong ngoặc vuông.`;
 const RULE=`QUY TẮC
 - Viết tiếng Việt tự nhiên, ấm áp, lịch sự như một tư vấn viên giỏi đang nói. Câu ngắn, cụ thể với gia đình này.
+- Khi quy tắc này khác với câu lệnh ở trên thì theo quy tắc này.
 - Chỉ dùng số liệu trong phần dữ liệu. Thiếu gì thì viết trong ngoặc vuông, ví dụ [Tư vấn viên bổ sung ưu đãi]. Không tự đặt câu chuyện, lời chứng thực, ưu đãi, ngày giờ hay hạn chót.
 - Không nói xấu trường khác, không hứa chắc kết quả, không gây áp lực hay sợ hãi.
 - Ba mẹ lo gì thì công nhận nỗi lo trước rồi mới trả lời.`;
 const tool=()=>TOOLS.find(t=>t[0]===S.tool)||TOOLS[0];
-const toolPrompt=()=>{const t=tool();return`Bạn là chuyên gia tuyển sinh của The Dewey Schools (Hà Nội, Hải Phòng). Hãy soạn "${t[2]}": ${t[3]}
-Trình bày bằng markdown đơn giản (## tiêu đề, gạch đầu dòng, bảng khi thật cần), đủ các phần: ${t[4].join('; ')}. ${t[0]==='chot'?'Dài khoảng 1.200 đến 1.600 từ, là lời nói thật để tư vấn viên đọc được.':'Gọn, dùng được ngay.'} Vào thẳng nội dung, không mở đầu bằng lời giới thiệu.
+const truongText=()=>{const s=TR.S[S.sch],Z=MauSan.T.goc(MauSan.doc(ctxMau()));return`TRƯỜNG ĐANG TƯ VẤN: ${s.nut}. Cơ sở: ${s.cs.join(', ')}. Chương trình đang mở: ${s.ct.join(', ')}. ${s.hop}
+Điểm mạnh:
+${s.pod.filter(k=>!TR.P[k].ct||TR.P[k].ct.some(c=>s.ct.includes(c))).map(k=>{const p=TR.P[k];return`- ${p.n}: ${MauSan.doc(ctxMau()).f(p.d)} Bằng chứng: ${p.r}.${p.ct?' Áp dụng cho: '+p.ct.join(', ')+'.':''}${p.cs?' Cơ sở: '+p.cs.join(', ')+'.':''}`}).join('\n')}
+Trường khác (tài liệu nội bộ): ${Z.dt.ten}, ${Z.dt.khung}. Điểm mạnh: ${Z.dt.manh}.
+Câu chuyện có thật được phép dùng, không nêu tên học sinh:
+${Z.cs.slice(0,4).map(x=>`- ${x.ai}${x.cs?', Dewey '+x.cs:''}: ${x.s} ${x.a} ${x.r}`).join('\n')}`};
+const toolPrompt=()=>{const t=tool(),L=window.CAULENH,x=S.ex[S.tool];return`${L[t[0]]?`${t[0]==='c21'?'':L.chung}
+
+NHIỆM VỤ LẦN NÀY. Mọi thông tin đã có ở phần dưới, hãy làm ngay, không hỏi lại và không in menu.
+${L[t[0]]}`:`Bạn là chuyên gia tuyển sinh của The Dewey Schools (Hà Nội, Hải Phòng). Hãy soạn "${t[2]}": ${t[3]}
+Đủ các phần: ${t[4].join('; ')}. Gọn, dùng được ngay.`}
+
+Trình bày bằng markdown đơn giản (## tiêu đề, gạch đầu dòng, bảng khi thật cần). Vào thẳng nội dung.
 
 HỒ SƠ PHỤ HUYNH
 ${show(PF,S.p)||'(chưa nhập)'}
-${S.extra?'\nYÊU CẦU THÊM: '+S.extra+'\n':''}
+${x?'\nYÊU CẦU THÊM: '+x+'\n':''}
+${truongText()}
+
 ${KB()}
 
 ${RULE}`};
@@ -133,17 +146,17 @@ ${RULE}`};
 function drawTools(){const g=n=>TOOLS.filter(t=>t[1]===n);
  $('tlist').innerHTML=[1,2,3].map(n=>`<details name="nhom"${tool()[1]===n?' open':''}><summary>${GR[n]}</summary><div>${g(n).map(t=>`<button data-t="${t[0]}"${t[0]===S.tool?' aria-current="true"':''}>${t[2]}</button>`).join('')}</div></details>`).join('');
  $('tsel').innerHTML=[1,2,3].map(n=>`<optgroup label="${GR[n]}">${g(n).map(t=>`<option value="${t[0]}"${t[0]===S.tool?' selected':''}>${t[2]}</option>`).join('')}</optgroup>`).join('');
- const t=tool();$('t-name').textContent=t[2];$('t-desc').textContent=t[3];$('t-out').innerHTML=t[4].map(x=>`<li>${x}</li>`).join('');$('t-extra').value=S.extra;
- $('t-who').textContent=S.p.ten?`Đang soạn cho: ${S.p.dx} ${S.p.ten}, con ${S.p.lop?.toLowerCase()||''}, cơ sở ${S.p.coso}.`:'Chưa có hồ sơ phụ huynh. Chị nhập hồ sơ để nội dung sát hơn.';drawRes()}
+ const t=tool();$('t-h1').textContent=GR[t[1]];$('t-name').textContent=t[2];$('t-desc').textContent=t[3];$('t-out').innerHTML=t[4].map(x=>`<li>${x}</li>`).join('');$('t-extra').value=S.ex[S.tool]||'';
+ $('t-who').textContent=S.p.ten?`Đang soạn cho: ${S.p.dx} ${S.p.ten}, con ${S.p.lop?.toLowerCase()||''}${S.p.coso!=='Chưa chọn'?', cơ sở '+S.p.coso:''}${S.p.ct!=='Chưa rõ'?', '+S.p.ct:''}${S.p.can?'. Đang cân nhắc: '+S.p.can:''}.`:'Chưa có hồ sơ phụ huynh. Chị nhập hồ sơ để nội dung sát hơn.';drawRes()}
 /* Kết quả: bài AI soạn nếu có, không thì dùng mẫu viết sẵn trong mau.js, tự điền theo hồ sơ */
-const ctxMau=()=>({p:S.p,v:S.v[S.tool]||0,extra:S.extra,vals,FEES,PROG,CAMP});
+const ctxMau=()=>({p:S.p,v:S.v[S.tool]||0,extra:S.ex[S.tool]||'',sch:S.sch,vals,FEES,PROG,CAMP});
 const baiNay=()=>S.res[S.tool]||{t:MauSan.make(S.tool,ctxMau()),mau:1};
-function drawRes(){const r=baiNay();$('t-res').hidden=false;$('t-tag').textContent=r.mau?'Bài viết sẵn, tự điền theo hồ sơ. Hãy đọc lại và điền các chỗ trong ngoặc vuông trước khi gửi phụ huynh.':'AI soạn. Hãy đọc lại số liệu và các chỗ trong ngoặc vuông trước khi gửi phụ huynh.';$('t-md').innerHTML=md(r.t);$('t-gamma').hidden=S.tool!=='chot';$('t-doi').hidden=!r.mau||!CO2.has(S.tool);$('t-mau').hidden=!!r.mau;$('t-xl').hidden=!(coAI||MauSan.dungThem(S.tool));$('t-extra').placeholder=PH_EXTRA[S.tool]||'Ví dụ: ngắn hơn, giọng thân mật, nhấn vào hướng nghiệp';$('t-xt').textContent=PH_EXTRA[S.tool]?(S.tool==='so'?'Thông tin đã kiểm chứng về trường kia':'Ghi chú thật về gia đình'):'Yêu cầu thêm cho lần này (không bắt buộc)'}
-const CO2=new Set(['goi','zalo','video','moi']),PH_EXTRA={so:'Mỗi ý một dòng, ví dụ: Học phí lớp 6 là … triệu, theo website trường ngày …',chuyen:'Mỗi ý một dòng, theo thứ tự: trước khi đến Dewey, điều lo nhất, vì sao chọn, con thay đổi ra sao, lời nhắn cho gia đình khác'};
-let coAI=false;const batAI=on=>{coAI=on;for(const i of['t-ai','t-prompt','r-prompt'])$(i).hidden=!on;if($('v-cong-cu').hidden===false)drawRes()};
+function drawRes(){const r=baiNay();$('t-res').hidden=false;$('t-tag').textContent=r.mau?'Bài viết sẵn, tự điền theo hồ sơ. Hãy đọc lại và điền các chỗ trong ngoặc vuông trước khi gửi phụ huynh.':'AI soạn. Hãy đọc lại số liệu và các chỗ trong ngoặc vuông trước khi gửi phụ huynh.';$('t-md').innerHTML=md(r.t);$('t-gamma').hidden=S.tool!=='chot';$('t-doi').hidden=!r.mau||!CO2.has(S.tool);$('t-mau').hidden=!!r.mau;$('t-xl').hidden=!(coAI||MauSan.dungThem(S.tool));$('t-extra').placeholder=PH_EXTRA[S.tool]||'Ví dụ: ngắn hơn, giọng thân mật, nhấn vào hướng nghiệp';$('t-xt').textContent=XT[S.tool]||'Yêu cầu thêm cho lần này (không bắt buộc)'}
+const CO2=new Set(['ke']),XT={tuchoi:'Câu từ chối của ba mẹ',c21:'Phân khúc cho chiến dịch (không bắt buộc, để trống thì lấy theo Hồ sơ PH)',ql:'Kênh, điểm nghẽn, nguồn lực (mỗi ý một dòng)',chuyen:'Ghi chú thật về gia đình'},PH_EXTRA={c21:'Dòng 1: khối lớp, ví dụ Lớp 10\nDòng 2: nỗi đau cốt lõi, ví dụ Con thiếu kỹ năng tự học',tuchoi:'Gõ đúng câu ba mẹ đã nói, ví dụ: Để chị về bàn lại với chồng đã',ql:'Dòng 1: kênh đang dùng, ví dụ Facebook Ads\nDòng 2: điểm nghẽn, ví dụ khách hỏi giá rồi im lặng\nDòng 3: nguồn lực, ví dụ lịch tham quan thứ Bảy',chuyen:'Mỗi ý một dòng, theo thứ tự: trước khi đến Dewey, điều lo nhất, vì sao chọn, con thay đổi ra sao, lời nhắn cho gia đình khác'};
+let coAI=false;const batAI=on=>{coAI=on;$('t-lenh').hidden=on;for(const i of['t-ai','t-prompt','r-prompt'])$(i).hidden=!on;if($('v-cong-cu').hidden===false)drawRes()};
 const pick=t=>{if(ctl)return $('t-pmsg').textContent='AI đang soạn dở, bạn đợi xong hoặc bấm Dừng.';S.tool=t;$('t-msg').textContent='';save();drawTools()};
 $('tlist').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.t)};$('tsel').onchange=e=>{pick(e.target.value);$('tsel').value=S.tool};
-$('t-extra').oninput=e=>{S.extra=e.target.value;save();if(MauSan.dungThem(S.tool)&&!S.res[S.tool])drawRes()};$('t-doi').onclick=()=>{S.v[S.tool]=((S.v[S.tool]||0)+1)%2;save();drawRes()};$('t-mau').onclick=()=>{delete S.res[S.tool];save();drawRes();$('t-msg').textContent=''};$('t-prompt').onclick=()=>copy(toolPrompt(),$('t-msg'));
+$('t-extra').oninput=e=>{S.ex[S.tool]=e.target.value;save();if(MauSan.dungThem(S.tool)&&!S.res[S.tool])drawRes()};$('t-lenh').onclick=()=>copy(toolPrompt(),$('t-msg'));$('t-doi').onclick=()=>{S.v[S.tool]=((S.v[S.tool]||0)+1)%2;save();drawRes()};$('t-mau').onclick=()=>{delete S.res[S.tool];save();drawRes();$('t-msg').textContent=''};$('t-prompt').onclick=()=>copy(toolPrompt(),$('t-msg'));
 $('t-stop').onclick=()=>ctl?.abort();
 $('t-run').onclick=async()=>{const id=S.tool,m=$('t-pmsg');$('t-run').disabled=true;m.textContent='Đang kết nối AI…';await Promise.race([capS,new Promise(r=>setTimeout(r,8000))]);
  if(!sample){m.textContent=NOAI;$('t-run').disabled=false;return}
@@ -181,7 +194,7 @@ if(!window.claude){$('t-pdf').hidden=false;$('t-pdf').onclick=()=>print();$('log
 const tr1=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:3})+' triệu';
 function feeRows(p){const c=FEES[p.coso];if(!c)return{t:'Chi phí năm học 2026–2027',r:[],n:'[Tư vấn viên chọn cơ sở trong Hồ sơ phụ huynh để có bảng phí]'};
  const g=Math.min(12,(+(p.lop||'').replace(/\D/g,'')||0)+1),fit=l=>{const m=l.match(/(\d+)(?:–(\d+))?/);return m?g>=+m[1]&&g<=+(m[2]||m[1]):l===(g<6?T:g<10?C:P)};
- const one=c.p[p.ct],r=one?one.r.map(x=>[x[0],x,one]):Object.entries(c.p).flatMap(([k,d])=>d.r.filter(x=>fit(x[0])).map(x=>[k+' · '+x[0],x,d]));
+ const one=c.p[p.ct],r=one?one.r.map(x=>[x[0],x,one]):Object.entries(c.p).filter(([k])=>TR.S[S.sch].ct.includes(k)).flatMap(([k,d])=>d.r.filter(x=>fit(x[0])).map(x=>[k+' · '+x[0],x,d]));
  const miss=!one&&p.ct&&p.ct!=='Chưa rõ'?`Bảng phí ${p.coso} chưa có chương trình ${p.ct}: [Tư vấn viên kiểm tra cơ sở mở lớp và học phí]. `:'';
  return{t:`Chi phí tại ${p.coso}${one?', chương trình '+p.ct:''}`,r:r.slice(0,5).map(([l,x,d])=>[l,tr1(x[1]),tr1(d.dev),tr1(x[2]),tr1(x[1]+d.dev+x[2])]),n:miss+'Đơn vị: triệu đồng, năm học 2026–2027, chưa trừ ưu đãi. Chưa gồm phí tuyển sinh, xe đưa đón, ăn sáng, đồng phục, sách vở.'}}
 function deckBase(p){const con=p.con||'con',mo=vals(p,'mong'),lo=vals(p,'lo'),ct=p.ct&&p.ct!=='Chưa rõ'?p.ct:'Chọn cùng gia đình',f=(a,i,d)=>a[i]||d,pr=PROG[0].indexOf(p.ct);
@@ -206,7 +219,7 @@ Trang: 1 bìa; 2 điều gia đình mong; 3 điều gia đình lo; 4 con là ai;
 
 HỒ SƠ
 ${show(PF,S.p)}
-${S.extra?'YÊU CẦU THÊM: '+S.extra+'\n':''}${r?`\nNỘI DUNG ĐÃ SOẠN Ở "${tool()[2]}", dùng làm ý chính:\n${r.t}\n`:''}
+${S.ex[S.tool]?'YÊU CẦU THÊM: '+S.ex[S.tool]+'\n':''}${r?`\nNỘI DUNG ĐÃ SOẠN Ở "${tool()[2]}", dùng làm ý chính:\n${r.t}\n`:''}
 ${KB()}
 
 ${RULE}`};
@@ -239,8 +252,24 @@ $('t-pptx').onclick=async()=>{const m=$('t-pmsg'),b=$('t-pptx');b.disabled=true;
  catch(e){m.textContent=e?.code==='declined'?'Bạn đã huỷ tải. Bấm lại nếu cần.':'Chưa tạo được file. Bạn thử lại nhé.'}b.disabled=false};
 
 /* ---------- Hồ sơ ---------- */
-const drawP=()=>form($('pf'),PF,S.p,'p-',()=>{save();$('p-msg').textContent='Đã lưu trên trình duyệt này.'});
-$('p-clear').onclick=()=>{S.p={dx:'Chị',lop:'Mầm non',coso:'Chưa chọn',ct:'Chưa rõ',gd:'Mới để lại thông tin'};save();drawP();$('p-msg').textContent='Đã xoá.'};$('p-demo').onclick=()=>{S.p={...DEMO};save();drawP();$('p-msg').textContent='Đã điền hồ sơ mẫu.'};$('p-go').onclick=()=>location.hash='cong-cu';
+const pfOf=k=>PF.find(x=>x[0]===k);
+const moLop=(cs,ct)=>(!ct||ct==='Chưa rõ'||TR.S[S.sch].ct.includes(ct))&&moCs(cs,ct);
+const moCs=(cs,ct)=>cs==='Chưa chọn'?TR.S[S.sch].ct.includes(ct):!ct||ct==='IB'?cs==='Tây Hồ Tây':!!FEES[cs]?.p[ct];
+function drawP(){const s=TR.S[S.sch];pfOf('can')[2]=s.doi;pfOf('coso')[2]=['Chưa chọn',...CAMP.map(c=>c[0])];pfOf('ct')[2]=['Chưa rõ',...['Explore','Discover','Adventure','Journey','IB'].filter(c=>moLop(S.p.coso,c))];
+ form($('pf'),PF,S.p,'p-',a=>{if(a==='p-coso'){const v=S.p.coso,s=TR.S[S.sch];if(v!=='Chưa chọn'&&!(s.cs.includes(v)&&S.sch!=='gen'))S.sch=Object.keys(TR.S).find(k=>TR.S[k].cs.includes(v)&&k!=='gen'&&k!=='exp');if(!moLop(v,S.p.ct))S.p.ct='Chưa rõ';if(FEES[v])S.fee.cs=v;drawSch();drawP();$('p-coso').focus()}save();$('p-msg').textContent='Đã lưu trên trình duyệt này.'})}
+/* ---------- Chọn trường: đổi điểm mạnh, chương trình, câu chuyện, trường đối thủ ở mọi công cụ ---------- */
+function setSch(k){if(ctl)return $('t-pmsg').textContent='AI đang soạn dở, bạn đợi xong hoặc bấm Dừng.';const s=TR.S[k];S.sch=k;if(k==='gen'||!s.cs.includes(S.p.coso))S.p.coso=s.cs.length===1?s.cs[0]:'Chưa chọn';if(s.ct.length===1)S.p.ct=s.ct[0];else if(!moLop(S.p.coso,S.p.ct))S.p.ct='Chưa rõ';if(FEES[S.p.coso])S.fee.cs=S.p.coso;else if(!s.cs.includes(S.fee.cs))S.fee.cs=s.cs[0];S.res={};save();drawSch();const v=location.hash.slice(1);if(v==='ho-so')drawP();if(v==='cong-cu')drawTools();if(v==='thu-vien'){drawFee();drawNg()}}
+const podCard=p=>`<div><strong>${p.n}</strong><p>${MauSan.doc({...ctxMau(),p:{dx:'Chị'}}).f(p.d).replace(/Chị/g,'Ba mẹ').replace(/\bchị\b/g,'ba mẹ')}</p><span class="sm mut">${p.r}${p.ct?' · '+p.ct.join(', '):''}${p.cs?' · '+p.cs.join(', '):''}</span></div>`;
+function drawSch(){const s=TR.S[S.sch];for(const el of document.querySelectorAll('[data-sch]'))el.innerHTML=`<strong class="sm">${el.dataset.sch}</strong><div class="schb">${Object.entries(TR.S).map(([k,x])=>`<button type="button" data-s="${k}" aria-pressed="${k===S.sch}">${x.nut.replace('&','&amp;')}</button>`).join('')}</div>`;
+ $('sch-p').innerHTML=`<div><h3>${s.ten.replace('&','&amp;')}</h3><p class="khau">${s.khau}</p><p>${s.hop}</p><p><strong>Chương trình:</strong> ${s.ct.join(', ')}</p><p class="sm">${s.lh}</p></div><ul>${s.chinh.map(k=>`<li>${TR.P[k].n}</li>`).join('')}</ul>`;
+ $('ld-h').textContent='Điểm mạnh của '+s.ten;$('ld').innerHTML=s.pod.filter(k=>k!=='gia'&&(!TR.P[k].ct||TR.P[k].ct.some(c=>s.ct.includes(c)))).map(k=>podCard(TR.P[k])).join('');
+ $('ld-d').innerHTML='<tr><th>Trường khác</th><th>Khung chương trình</th><th>Điểm mạnh nên công nhận</th><th>Câu nâng góc nhìn</th></tr>'+s.doi.map(n=>TR.D.find(d=>d[0].test(n))).filter((d,i,a)=>d&&a.indexOf(d)===i).map(d=>`<tr><td><strong>${d[1]}</strong></td><td>${d[2]}</td><td>${MauSan.up(d[3])}</td><td>${d[5]}</td></tr>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){const box=b.closest('[data-sch]');setSch(b.dataset.s);box?.querySelector(`[data-s="${b.dataset.s}"]`)?.focus({preventScroll:true})}});
+/* Tài liệu nguồn của trường đang chọn */
+let ngT='';async function drawNg(){const D=TR.S[S.sch].doc;if(!D.includes(ngT))ngT=D[0];$('ng-b').hidden=D.length<2;$('ng-b').innerHTML=D.map(k=>`<button type="button" data-g="${k}" aria-pressed="${k===ngT}">${TR.TAI[k][0]}</button>`).join('');const k=ngT;$('ng').innerHTML='<p class="mut">Đang mở tài liệu…</p>';
+ try{const r=await fetch(TR.TAI[k][1]);if(!r.ok)throw 0;const t=await r.text();if(k!==ngT)return;const P=t.split(/^## /m).slice(1);$('ng').innerHTML=P.map(x=>{const i=x.indexOf('\n');return`<details><summary>${esc(x.slice(0,i).replace(/\*\*/g,''))}</summary><div class="md">${md(x.slice(i))}</div></details>`}).join('')}catch{$('ng').innerHTML='<p>Chưa mở được tài liệu. Bạn tải lại trang nhé.</p>'}}
+$('ng-b').onclick=e=>{const b=e.target.closest('[data-g]');if(b){ngT=b.dataset.g;drawNg()}};
+$('p-clear').onclick=()=>{S.p={dx:'Chị',lop:'Mầm non',coso:TR.S[S.sch].cs.length===1?TR.S[S.sch].cs[0]:'Chưa chọn',ct:TR.S[S.sch].ct.length===1?TR.S[S.sch].ct[0]:'Chưa rõ',chan:'Chưa rõ',gd:'Mới để lại thông tin'};save();drawP();$('p-msg').textContent='Đã xoá.'};$('p-demo').onclick=()=>{S.p={...DEMO};S.sch='ocp';save();drawSch();drawP();$('p-msg').textContent='Đã điền hồ sơ mẫu.'};$('p-go').onclick=()=>location.hash='cong-cu';
 
 /* ---------- Luyện vai ---------- */
 $('r-preset').innerHTML=PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('')+'<option value="x">Tự nhập từ đầu</option>';
@@ -291,9 +320,9 @@ function drawScore(){const j=S.score;if(!j)return;const c=j.tieu_chi.map((x,i)=>
  $('score').innerHTML=`<h2>Kết quả: ${t}/60</h2>${S.lv?'<p class="sm mut" style="margin-top:4px">Chấm tự động theo quy tắc có sẵn, dùng để tham khảo khi tập.</p>':''}<p style="margin:8px 0 6px">${esc(j.nhan_xet)}</p>`+c.map(x=>`<div class="sc"><strong class="sm">${x.ten}</strong><i><u style="width:${x.d*10}%"></u></i><b>${x.d}/10</b><p>${esc(x.ly_do)}</p><p style="color:var(--blue)"><strong>Thử nói:</strong> ${esc(x.cau_hay_hon)}</p></div>`).join('')}
 
 /* ---------- Thư viện ---------- */
-const TABS=[['pod','Điểm khác biệt'],['ct','Chương trình'],['hp','Tính chi phí']];
+const TABS=[['truong','Điểm mạnh từng trường'],['pod','Ba mẹ hỏi gì'],['ct','Chương trình'],['hp','Tính chi phí'],['ng','Tài liệu nguồn']];
 function drawTabs(){$('tabs').innerHTML=TABS.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===S.tab}">${t[1]}</button>`).join('');TABS.forEach(t=>$('tab-'+t[0]).hidden=t[0]!==S.tab)}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;save();drawTabs()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;save();drawTabs();if(S.tab==='ng')drawNg()}};
 const tr=n=>(Math.round(n*1e6)).toLocaleString('vi-VN')+' đ';
 function drawFee(){const f=S.fee;if(!FEES[f.cs].p[f.ct])f.ct=Object.keys(FEES[f.cs].p)[0];const c=FEES[f.cs],p=c.p[f.ct];if(!p.r.some(r=>r[0]===f.lv))f.lv=p.r[0][0];const r=p.r.find(r=>r[0]===f.lv);
  const o=(id,l,a,v)=>`<label class="full" for="f-${id}">${l}<select id="f-${id}" data-f="${id}">${a.map(x=>{const[k,n]=Array.isArray(x)?x:[x,x];return`<option value="${k}"${k===v?' selected':''}>${n}</option>`}).join('')}</select></label>`;
@@ -304,7 +333,7 @@ $('feef').onchange=e=>{const k=e.target.dataset.f;S.fee[k]=k==='bf'?!!e.target.v
 
 /* ---------- Khởi động ---------- */
 $('stats').innerHTML=STATS.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
-$('steps').innerHTML=STEPS.map(s=>`<a href="#${s[0]}"${s[3]?` data-tool="${s[3]}"`:''}><strong>${s[1]}</strong>${s[2]}</a>`).join('');$('steps').onclick=e=>{const a=e.target.closest('[data-tool]');if(a)pick(a.dataset.tool)};
+$('steps').innerHTML=STEPS.map(s=>`<a href="#${s[0]}"${s[3]?` data-nhom="${s[3]}"`:''}><strong>${s[1]}</strong>${s[2]}</a>`).join('');$('steps').onclick=e=>{const a=e.target.closest('[data-nhom]');if(a)pick(TOOLS.find(t=>t[1]==a.dataset.nhom)[0])};
 $('camp').innerHTML=CAMP.map(c=>`<div><h3>${c[0]}</h3><p class="sm mut">${c[1]}</p></div>`).join('');
 $('pods').innerHTML=POD.map((p,i)=>`<button type="button" data-i="${i}"><img src="${p[4]}" alt="" style="object-position:${p[5]}"><strong>${p[3]}</strong><span>${p[0]}</span></button>`).join('');
 let pi=0;const podShow=i=>{pi=(i+POD.length)%POD.length;const p=POD[pi];$('pd-img').src=p[4];$('pd-img').style.objectPosition=p[5];$('pd-n').textContent=p[0];$('pd-q').textContent=p[3];$('pd-a').textContent=p[1];$('pd-t').textContent=p[2]};
@@ -314,19 +343,20 @@ $('prog').innerHTML=PROG.map((r,i)=>`<tr>${r.map(c=>i?`<td>${c}</td>`:`<th>${c}<
 /* ---------- Trang Q&A: sửa câu hỏi và trả lời ở đây ---------- */
 const QS=[['ho-so','Nhập hồ sơ','Điền thông tin gia đình và chọn điều ba mẹ mong, ba mẹ lo.','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20c1-4 4.500-5.500 8-5.500s7 1.500 8 5.500'],['cong-cu','Chọn công cụ','Mở nhóm, chọn công cụ. Bài viết hiện ra ngay theo hồ sơ.','M5 4h14v16H5zM9 9h6M9 13h6M9 17h3'],['luyen-vai','Luyện vai','Trò chuyện với ba mẹ ảo, rồi bấm “Kết thúc và chấm”.','M4 5h16v11H10l-5 4v-4H4zM8.500 10.500h7'],['thu-vien','Tra thư viện','Xem câu trả lời mẫu, so chương trình và tính chi phí.','M4 5c3-1 6-.5 8 1.500C14 4.500 17 4 20 5v14c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500zM12 6.500v14']];
 const QA=[
-['Hồ sơ phụ huynh',[['Có phải nhập lại hồ sơ cho từng công cụ không?','Không. Bạn nhập một lần, cả 20 công cụ cùng dùng. Riêng Luyện vai, bấm “Lấy từ Hồ sơ phụ huynh”.'],['Không có mục đúng với gia đình này thì sao?','Chọn “Khác” ở cuối danh sách rồi gõ vào ô vừa hiện ra.'],['Chuyển sang phụ huynh mới thế nào?','Vào Hồ sơ, bấm “Xoá để nhập mới”. App giữ một hồ sơ mỗi lúc, nên hãy copy hoặc tải nội dung cần dùng trước.']]],
-['Công cụ soạn nội dung',[['Nội dung lấy từ đâu ra?','Mỗi công cụ có một bài viết sẵn, tự điền tên, lớp, cơ sở, điều mong, điều lo và chi phí theo Hồ sơ. Sửa Hồ sơ là bài đổi theo ngay.'],['Bài nghe chưa giống giọng của tôi?','Bấm “Copy nội dung” hoặc “Tải Word” rồi sửa lại theo lời của bạn. Một số công cụ có nút “Cách viết khác”.'],['Chữ trong ngoặc vuông là gì?','Là chỗ app chưa có dữ liệu, như ưu đãi hay lịch hẹn. Bạn điền vào trước khi gửi phụ huynh.'],['Lấy nội dung ra bằng cách nào?','Bấm “Copy nội dung” để dán vào Zalo, hoặc “Tải Word”. Cần slide thì bấm “Tải bài Trình bày (PPTX)” để có file PowerPoint 15 trang theo hồ sơ.']]],
+['Chọn trường',[['Chọn trường để làm gì?','Mỗi trường có điểm mạnh, chương trình, câu chuyện và trường đối thủ riêng. Chọn đúng trường thì mọi công cụ đổi theo.'],['TDS Discover & Explore và General TDS Explore khác nhau thế nào?','TDS Discover & Explore nói về cả hai chương trình trên toàn hệ thống. General TDS Explore chỉ nói về chương trình Explore ở mọi cơ sở đang mở.'],['Tài liệu gốc của trường nằm ở đâu?','Vào Thư viện, chọn “Tài liệu nguồn”. Đây là tài liệu nội bộ, không gửi cho phụ huynh.']]],
+['Hồ sơ phụ huynh',[['Có phải nhập lại hồ sơ cho từng công cụ không?','Không. Bạn nhập một lần, mọi công cụ cùng dùng. Riêng Luyện vai, bấm “Lấy từ Hồ sơ phụ huynh”.'],['Không có mục đúng với gia đình này thì sao?','Gõ vào ô “Nhập nội dung khác” ngay bên dưới danh sách.'],['Chuyển sang phụ huynh mới thế nào?','Vào Hồ sơ, bấm “Xoá để nhập mới”. App giữ một hồ sơ mỗi lúc, nên hãy copy hoặc tải nội dung cần dùng trước.']]],
+['Công cụ soạn nội dung',[['Nội dung lấy từ đâu ra?','Mỗi công cụ có một bài viết sẵn, tự điền tên, lớp, cơ sở, điều mong, điều lo và chi phí theo Hồ sơ. Sửa Hồ sơ là bài đổi theo ngay.'],['Bài nghe chưa giống giọng của tôi?','Bấm “Copy nội dung” hoặc “Tải Word” rồi sửa lại theo lời của bạn. Công cụ Kể chuyện có nút “Cách viết khác” để đổi câu chuyện.'],['Chữ trong ngoặc vuông là gì?','Là chỗ app chưa có dữ liệu, như ưu đãi hay lịch hẹn. Bạn điền vào trước khi gửi phụ huynh.'],['Lấy nội dung ra bằng cách nào?','Bấm “Copy nội dung” để dán vào Zalo, hoặc “Tải Word”. Cần slide thì bấm “Tải bài Trình bày (PPTX)” để có file PowerPoint 15 trang theo hồ sơ.']]],
 ['Luyện vai',[['Bắt đầu nhanh nhất thế nào?','Chọn một “Tình huống mẫu” rồi bấm “Bắt đầu luyện”. Ba mẹ ảo sẽ mở lời trước.'],['Ba mẹ ảo hoạt động thế nào?','Ba mẹ ảo nhận ra ý chính trong câu bạn nói, như đồng cảm, đặt câu hỏi, trả lời đúng nỗi lo hay lời mời. Hãy nói đầy đủ câu, có dấu. Đôi khi ba mẹ ảo hiểu chưa đúng ý, bạn cứ nói lại theo cách khác.'],['Đang luyện mà bí câu trả lời?','Bấm “Gợi ý cho em”. App đưa một câu mẫu và giải thích vì sao nên nói vậy.'],['Điểm được chấm thế nào?','Sáu tiêu chí, mỗi tiêu chí 10 điểm: thấu cảm, đặt câu hỏi, thông tin chính xác, nói đúng gia đình, xử lý phản đối và chốt bước tiếp theo. Mỗi tiêu chí có một câu nói hay hơn để bạn thử.']]],
 ['Số liệu và bảo mật',[['Số liệu trong app lấy từ đâu?','Từ website The Dewey Schools, tháng 12/2026. Hãy đối chiếu bảng phí mới nhất trước khi báo phụ huynh.'],['Tính chi phí đã gồm mọi khoản chưa?','Đã gồm học phí, phí phát triển trường, tiền ăn, xe nếu chọn. Chưa gồm phí tuyển sinh, đồng phục, sách vở và ưu đãi.'],['Thông tin tôi nhập được lưu ở đâu?','Trên trình duyệt bạn đang dùng, người khác không thấy. Vẫn không nên ghi số điện thoại hay họ tên đầy đủ của phụ huynh.']]]];
 $('qs').innerHTML=QS.map(q=>`<a href="#${q[0]}"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${q[3]}"/></svg><strong>${q[1]}</strong><span>${q[2]}</span></a>`).join('');
 $('qa').innerHTML=QA.map(([g,l])=>`<div><h2>${g}</h2><div>${l.map(x=>`<details name="qa"><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div></div>`).join('');
 const V=['trang-chu','ho-so','cong-cu','luyen-vai','thu-vien','hoi-dap'];
-function route(){const h=V.includes(location.hash.slice(1))?location.hash.slice(1):V[0];V.forEach(v=>$('v-'+v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='cong-cu')drawTools();scrollTo(0,0)}
+function route(){const h=V.includes(location.hash.slice(1))?location.hash.slice(1):V[0];V.forEach(v=>$('v-'+v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='cong-cu')drawTools();if(h==='ho-so')drawP();if(h==='thu-vien')drawFee();scrollTo(0,0)}
 addEventListener('hashchange',route);
 addEventListener('click',e=>document.querySelectorAll('.dd details[open]').forEach(d=>d.contains(e.target)||(d.open=false)));
 addEventListener('keydown',e=>{const d=e.key==='Escape'&&document.querySelector('.dd details[open]');if(d){d.open=false;d.firstElementChild.focus()}});
 const DR=['r-in'];
-function boot(d){if(d?.S)S={...S,...d.S};if(!TABS.some(t=>t[0]===S.tab))S.tab='pod';drawP();drawR();drawTabs();drawFee();drawLog();drawScore();route();if(d?.dr)DR.forEach(i=>$(i).value=d.dr[i]||'')}
+function boot(d){if(d?.S)S={...S,...d.S};if(!TABS.some(t=>t[0]===S.tab))S.tab='truong';drawSch();drawP();drawR();drawTabs();if(S.tab==='ng')drawNg();drawFee();drawLog();drawScore();route();if(d?.dr)DR.forEach(i=>$(i).value=d.dr[i]||'')}
 window.claude?.hot?.snapshot?.(()=>({S,dr:Object.fromEntries(DR.map(i=>[i,$(i).value]))}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }

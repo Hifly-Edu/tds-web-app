@@ -1,4 +1,5 @@
-/* 20 công cụ chạy bằng mẫu viết sẵn, không cần AI, miễn phí.
+/* Mẫu dùng chung và 4 công cụ Phụ huynh đại sứ. 12 công cụ tư vấn và marketing nằm ở cong-cu.js.
+   Tất cả chạy bằng mẫu viết sẵn, không cần AI, miễn phí.
    Mỗi mẫu tự điền theo Hồ sơ phụ huynh. Muốn sửa câu chữ: sửa ngay trong file này.
    Mã dùng trong câu: {m}/{M} chị/Chị, {goi} chị Hương, {e}/{E} em/Em, {con}/{Con} tên gọi của bé, {coso}, {ct}, {truong}, {can}, {lop} */
 window.MauSan = (() => {
@@ -34,9 +35,9 @@ function doc(c) {
  const con = p.con || 'con'; ten = p.con || ''; const so = +String(p.lop || '').replace(/\D/g, '') || 0, g = p.lop ? Math.min(12, so + 1) : 0, co = p.coso && p.coso !== 'Chưa chọn';
  const hop = l => { const q = l.match(/(\d+)(?:–(\d+))?/); return q ? g >= +q[1] && g <= +(q[2] || q[1]) : l === (g < 6 ? 'Tiểu học' : g < 10 ? 'THCS' : 'THPT'); };
  const mong = c.vals(p, 'mong'), lo = c.vals(p, 'lo'), ns = (String(p.ns || '').replace(/(\d)[.](\d{3})\b/g, '$1$2').match(/\d+(?:,\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.'))).filter(x => x >= 50 && x < 2000).pop() || 0;
- const ds = F && g ? Object.entries(F.p).flatMap(([k, d]) => d.r.filter(x => hop(x[0])).slice(0, 1).map(x => ({ k, cap: x[0], hp: x[1], pt: d.dev, an: x[2], tong: x[1] + d.dev + x[2], i: c.PROG[0].indexOf(k) }))) : [];
+ const mo = window.TRUONG?.S[c.sch]?.ct, ds = F && g ? Object.entries(F.p).filter(([k]) => !mo || mo.includes(k)).flatMap(([k, d]) => d.r.filter(x => hop(x[0])).slice(0, 1).map(x => ({ k, cap: x[0], hp: x[1], pt: d.dev, an: x[2], tong: x[1] + d.dev + x[2], i: c.PROG[0].indexOf(k) }))) : [];
  ds.forEach(x => { x.d = (p.ct === x.k ? 3 : 0) + (ns && x.tong > ns * 1.05 ? -3 : 0) + (mong.includes('Du học') && /Adventure|Journey/.test(x.k) ? 2 : 0) + (mong.includes('Tiếng Anh vững') && x.k !== 'Explore' ? 1 : 0) + (mong.includes('Đỗ đại học tốt trong nước') && /Explore|Discover/.test(x.k) ? 1 : 0) + (lo.includes('Kiến thức nền yếu đi') && /Explore|Discover/.test(x.k) ? 1 : 0) + (lo.includes('Học phí') ? -x.tong / 400 : 0); });
- ds.sort((a, b) => b.d - a.d); const chon = p.ct && p.ct !== 'Chưa rõ' ? p.ct : ds[0]?.k || '', ph = ds.find(x => x.k === chon), i = c.PROG[0].indexOf(chon), pt = i > 0 ? parseInt(c.PROG[2][i]) : 0;
+ ds.sort((a, b) => b.d - a.d); const chon = p.ct && p.ct !== 'Chưa rõ' ? p.ct : ds[0]?.k || (mo?.length === 1 ? mo[0] : ''), ph = ds.find(x => x.k === chon), i = c.PROG[0].indexOf(chon), pt = i > 0 ? parseInt(c.PROG[2][i]) : 0;
  const x = { m, M: dx, e, E: up(e), goi: p.ten ? `${m} ${p.ten}` : m, Goi: p.ten ? `${dx} ${p.ten}` : dx, con, Con: up(con), coso: co ? p.coso : '[cơ sở]', ct: chon || '[chương trình]', truong: p.truong ? low(p.truong) : 'trường hiện tại', can: p.can ? low(p.can) : 'một trường khác', lop: g ? 'lớp ' + g : 'năm học tới', nay: p.lop ? p.lop.toLowerCase() : '',
   PHI: ph ? `${ph.k} ${ph.cap} ở ${p.coso} khoảng ${tr(ph.tong)} triệu một năm, gồm học phí, phí phát triển trường và tiền ăn.` : 'Học phí tuỳ chương trình và cơ sở. [Tư vấn viên bổ sung mức phí]',
   PHINGAN: ph ? `${ph.k} ${ph.cap} khoảng ${tr(ph.tong)} triệu, gồm học phí, phí phát triển trường và tiền ăn. Chưa gồm xe và ưu đãi.` : 'Tuỳ chương trình và cơ sở. [Tư vấn viên bổ sung mức phí]',
@@ -46,7 +47,7 @@ function doc(c) {
  const f = s => { for (let k = 0; k < 3; k++) s = s.replace(/\{([A-Za-z]+)\}/g, (q, n) => n in x ? x[n] : q); return s.replace(/(^|[.?!“"]\s*|\n|: )con (có|đang|thích|nghe|hay)/g, (q, a, b) => a.endsWith(': ') ? q : `${a}Con ${b}`); };
  const MO = (mong.length ? mong : ['Con hạnh phúc', 'Con tự lập']).map(t => ({ t, ...(MONG[t] || MONG0(t)) })), LL = (lo.length ? lo : ['Con khó thích nghi', 'Học phí']).map(t => ({ t, ...(LO[t] || LO0(t)) }));
  const tinh = String(p.tinh || '').split(/(?<=[.!])\s+/).map(s => s.trim().replace(/\.$/, '')).filter(Boolean).map(s => /^(Thích|Hơi|Nhút|Nhát|Ngoan|Giỏi|Hay|Ít|Mê|Rất|Năng|Hiếu|Tự|Nhanh|Chăm|Vui|Nhạy|Hướng|Trầm|Có|Học|Yêu|Sợ|Dễ|Khó|Thông|Tò|Lanh|Chậm)/.test(s) ? con + ' ' + low(s) : s), dc = c.CAMP.find(a => a[0] === p.coso)?.[1] || '[địa chỉ cơ sở]';
- return { p, v, x, f, MO, LL, ds, ph, chon, ns, F, tinh, dc, g, co, mongThat: mong, loThat: lo, extra: (c.extra || '').trim(), PROG: c.PROG, i, a: (...o) => o[v % o.length] };
+ return { p, v, x, f, MO, LL, ds, ph, chon, ns, F, tinh, dc, g, co, mongThat: mong, loThat: lo, extra: (c.extra || '').trim(), sch: c.sch || 'gen', PROG: c.PROG, i, a: (...o) => o[v % o.length] };
 }
 const doiTuong = d => `ba mẹ có con sắp vào ${d.g ? 'lớp ' + d.g : 'năm học mới'}${d.co ? ' ở khu vực ' + d.p.coso : ''}`;
 const dongPhi = r => `| ${r.k} · ${r.cap} | ${tr(r.hp)} | ${tr(r.pt)} | ${tr(r.an)} | **${tr(r.tong)}** |`;
@@ -565,14 +566,14 @@ Dạ {e} chào {goi}, {e} vừa nghe thầy cô kể [một chi tiết vui thậ
 };
 
 /* Hỏi đáp và lời nói cho bài PowerPoint 15 trang */
-function deck(c) { const d = doc(c), L = d.LL.slice(0, 3), f = d.f; while (L.length < 3) { const k = ['Con khó thích nghi', 'Học phí', 'Chất lượng giáo viên'].find(t => !L.some(x => x.t === t)); L.push({ t: k, ...LO[k] }); }
- return { hoi_dap: L.map(x => [f(x.h), f(x.d)]), loi: Object.fromEntries([
+function deck(c) { const d = doc(c), Z = T.goc(d), L = d.LL.slice(0, 3), f = d.f; while (L.length < 3) { const k = ['Con khó thích nghi', 'Học phí', 'Chất lượng giáo viên'].find(t => !L.some(x => x.t === t)); L.push({ t: k, ...LO[k] }); }
+ return { s6: [`Vì sao chọn Dewey${d.co ? ' ' + d.p.coso : ''}`, Z.pod.map(x => x.n)], hoi_dap: L.map(x => [f(x.h), f(x.d)]), loi: Object.fromEntries([
  '{E} cảm ơn {goi} đã dành thời gian. {E} chuẩn bị phần này riêng cho {con}. Chỗ nào chưa đúng với con, {m} cứ dừng {e} lại ạ.',
  `Lần trước {m} chia sẻ điều gia đình mong cho {con}. {E} hiểu vậy đã đúng chưa ạ? Trong các điều này, điều nào quan trọng nhất ạ?`,
  `{E} cũng ghi lại những điều {m} còn lo. Đây đều là câu hỏi rất đáng hỏi. {E} trả lời từng điều trong phần sau, không bỏ qua điều nào ạ.`,
  `${d.tinh[0] ? `{M} kể với {e}: ${ke(d.tinh[0])}.` : '{M} kể thêm cho {e} về {con} nhé.'} Ở nhà, khi nào thì con vui nhất ạ?`,
  'Đây là vài con số trên website trường. {E} không đọc hết, chỉ muốn {m} hình dung các bạn đi trước đã làm được gì. {Con} sẽ có con đường riêng của mình.',
- 'Ở Dewey, con học bằng cách tự làm. Sai cũng là một phần của việc học.',
+ Z.pod.map(x => x.d).join(' '),
  `${d.i > 0 ? `{E} gợi ý {ct}: khoảng ${d.PROG[2][d.i]} thời lượng học bằng tiếng Anh, bằng tốt nghiệp là ${d.PROG[4][d.i]}.` : '{E} muốn cùng {m} chọn chương trình sau khi con làm đánh giá đầu vào.'} ${d.MO[0].noi}`,
  'Bảng này để {m} nhìn toàn cảnh năm chương trình. Mỗi cơ sở mở chương trình khác nhau, {e} sẽ nói rõ phần của {coso}.',
  `Con không cần nói đúng ngay, con cần được dùng tiếng Anh nhiều. ${MONG['Tiếng Anh vững'].hoi}`,
@@ -582,5 +583,5 @@ function deck(c) { const d = doc(c), L = d.LL.slice(0, 3), f = d.f; while (L.len
  'Đây là những câu {m} hỏi {e} nhiều nhất. Còn câu nào {e} chưa trả lời không ạ?',
  'Mình đi từng bước nhỏ thôi ạ. {E} mời {con} đến trường trước. Sáng thứ Bảy hay một buổi trong tuần thì tiện hơn ạ? [Tư vấn viên xác nhận lịch]'].map((t, i) => [i + 1, f(t)])) }; }
 
-return { make: (id, c) => { const d = doc(c); return d.f(T[id](d)).replace(/“ /g, '“').replace(/ {2,}/g, ' '); }, deck, co: id => !!T[id], dungThem: id => id === 'so' || id === 'chuyen' };
+return { T, doc, MONG, LO, tr, up, low, ke, bangPhi, thich, doiTuong, make: (id, c) => { const d = doc(c); return d.f(T[id](d)).replace(/“ /g, '“').replace(/ {2,}/g, ' '); }, deck, co: id => !!T[id], dungThem: id => ['chuyen', 'tuchoi', 'ql', 'c21'].includes(id) };
 })();
